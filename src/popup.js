@@ -18,6 +18,35 @@ function setStatus(msg, isError = false) {
   if (options && options.darkTheme) document.body.classList.add('dark-theme');
 })();
 
+const TYPE_LABELS = {
+  FIO: 'ФИО', EMAIL: 'Email', PHONE: 'Телефон', INN_UL: 'ИНН (юр.л.)',
+  INN_FL: 'ИНН (физ.л.)', KPP: 'КПП', OGRN: 'ОГРН', OGRNIP: 'ОГРНИП',
+  SNILS: 'СНИЛС', COMPANY: 'Компания', ADDRESS: 'Адрес',
+  BANK_ACCOUNT: 'Банк. счёт', CORR_ACCOUNT: 'Корр. счёт', BIK: 'БИК',
+  PASSPORT_SERIES: 'Серия паспорта', PASSPORT_NUMBER: 'Номер паспорта',
+  BIRTHDATE: 'Дата рождения', INITIALS: 'Инициалы',
+  CONTRACT_NUMBER: 'Номер договора', POLICY_NUMBER: 'Полис',
+  CAR_NUMBER: 'Номер авто', ОКТМО: 'ОКТМО',
+  ЗАКАЗЧИК: 'Заказчик', ИСПОЛНИТЕЛЬ: 'Исполнитель', CUSTOM: 'Своё'
+};
+
+function showStats(total, statsByType) {
+  const container = $('stats');
+  if (!container) return;
+  if (total === 0) {
+    container.className = 'stats';
+    container.textContent = 'Чувствительных данных не найдено';
+    return;
+  }
+  const lines = Object.entries(statsByType)
+    .sort((a, b) => b[1] - a[1])
+    .map(([type, count]) => `  ${TYPE_LABELS[type] || type}: ${count}`);
+  container.className = 'stats';
+  container.innerHTML =
+    `<div class="stats-count">Заменено фрагментов: ${total}</div>` +
+    lines.map(l => `<div class="stats-row">${l}</div>`).join('');
+}
+
 function formatDate(ts) {
   if (!ts) return '';
   const d = new Date(ts);
@@ -78,8 +107,7 @@ $('anonBtn').addEventListener('click', async () => {
     if (res.ok) {
       await navigator.clipboard.writeText(res.result);
       setStatus(`Заменено ${res.replaced} фрагментов, результат скопирован в буфер`);
-      const previewLines = res.result.split(/\n/).slice(0, 3).join('\n');
-      $('preview').textContent = previewLines.length > 280 ? previewLines.slice(0, 280) + '…' : previewLines || '—';
+      showStats(res.replaced, res.statsByType || {});
       if (res.mapName) $('mapName').value = res.mapName;
       loadMaps();
     } else {
@@ -127,6 +155,29 @@ $('deleteBtn').addEventListener('click', async () => {
       loadMaps();
     } else {
       setStatus(`Ошибка: ${res.error}`, true);
+    }
+  } catch (e) {
+    setStatus('Ошибка: ' + e.message, true);
+  }
+});
+
+$('deleteAllBtn').addEventListener('click', async () => {
+  const sel = $('mapSelect');
+  if (!sel.options.length || sel.options[0]?.disabled) {
+    setStatus('Нет словарей для удаления', true);
+    return;
+  }
+  if (!confirm('Удалить ВСЕ сохранённые словари?\nДеанонимизация ранее обработанных текстов станет невозможной.')) return;
+  try {
+    const resp = await chrome.runtime.sendMessage({ command: 'getMappings' });
+    if (resp.ok && resp.names.length > 0) {
+      await Promise.all(resp.names.map(n =>
+        chrome.runtime.sendMessage({ command: 'deleteMapping', mapName: n })
+      ));
+      setStatus(`Удалено словарей: ${resp.names.length}`);
+      loadMaps();
+    } else {
+      setStatus('Нет словарей для удаления', true);
     }
   } catch (e) {
     setStatus('Ошибка: ' + e.message, true);
