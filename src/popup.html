@@ -146,6 +146,24 @@
     body.dark-theme .preview { background: #1a1a2e; color: #d1d5db; }
     body.dark-theme #status { background: #164a16; color: #86ef86; }
     body.dark-theme #status.error { background: #4a1616; color: #fca5a5; }
+    .btn-danger {
+      background: var(--white);
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 6px;
+      transition: all 0.2s ease;
+    }
+    .btn-danger:hover { background: #f8d7da; border-color: #721c24; }
+    .stats { font-size: 12px; white-space: pre-wrap; color: var(--gray-700); }
+    .stats-count { font-weight: 600; margin-bottom: 4px; }
+    .stats-row { color: var(--gray-500); }
+    body.dark-theme .stats { color: #d1d5db; }
+    body.dark-theme .stats-row { color: #9ca3af; }
   </style>
 </head>
 <body>
@@ -164,6 +182,7 @@
       <button class="btn-primary" id="deanonBtn" style="margin-top:8px">Восстановить из буфера</button>
       <button class="btn-secondary" id="deleteBtn" title="Удалить выбранный словарь" style="margin-top:8px">Удалить</button>
     </div>
+    <button class="btn-danger" id="deleteAllBtn">Удалить все словари</button>
   </div>
 
   <div class="card">
@@ -176,8 +195,8 @@
   </div>
 
   <div class="card">
-    <div class="card-title">Превью</div>
-    <div id="preview" class="preview"></div>
+    <div class="card-title">Результат анонимизации</div>
+    <div id="preview" class="preview"><div id="stats"></div></div>
   </div>
 
   <div id="status"></div>

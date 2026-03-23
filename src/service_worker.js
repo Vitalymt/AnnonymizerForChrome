@@ -26,7 +26,9 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
       func: (anonText) => navigator.clipboard.writeText(anonText),
       args: [result]
     });
-  } catch (_) {}
+  } catch (e) {
+    console.warn('AnnonymizerForChrome: не удалось скопировать текст в буфер обмена', e);
+  }
   chrome.notifications?.create({
     type: 'basic',
     iconUrl: chrome.runtime.getURL('icons/anon48.png'),
@@ -49,7 +51,11 @@ chrome.commands.onCommand.addListener(async (command) => {
   if (command !== 'anonymize-clipboard') return;
   try {
     await ensureOffscreenDocument();
-    const { text } = await chrome.runtime.sendMessage({ target: 'offscreen', command: 'readClipboard' });
+    const clipboardPromise = chrome.runtime.sendMessage({ target: 'offscreen', command: 'readClipboard' });
+    const timeoutPromise = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('Таймаут чтения буфера (5 сек)')), 5000)
+    );
+    const { text } = await Promise.race([clipboardPromise, timeoutPromise]);
     if (!text || typeof text !== 'string') {
       chrome.notifications?.create({ type: 'basic', title: 'AnnonymizerForChrome', message: 'Буфер обмена пуст' });
       return;
@@ -90,8 +96,10 @@ function sanitizeMapName(name) {
 }
 
 function anonymize(text, options = {}) {
+  if (text.length > 500_000) {
+    throw new Error(`Текст слишком большой (${Math.round(text.length / 1000)} КБ). Максимум 500 КБ.`);
+  }
   let meta = [];
-  let result = text;
   let replacements = [];
   const customNames = options.customNames || [];
   const enabledTypes = options.enabledTypes;
@@ -159,16 +167,20 @@ function anonymize(text, options = {}) {
     }
   });
 
-  // Сортируем по позиции в обратном порядке для корректной замены
-  replacements.sort((a, b) => b.start - a.start);
+  // Сортируем по позиции для O(n) сборки результата
+  replacements.sort((a, b) => a.start - b.start);
 
-  // Выполняем замены
+  // Собираем результат за один проход — O(n) вместо O(n²)
+  const parts = [];
+  let cursor = 0;
   replacements.forEach(({ start, end, marker, original, entityType }) => {
-    result = result.slice(0, start) + marker + result.slice(end);
+    parts.push(text.slice(cursor, start), marker);
+    cursor = end;
     meta.push({ marker, original, entityType });
   });
+  parts.push(text.slice(cursor));
+  const result = parts.join('');
 
-  meta.reverse();
   return { result, meta };
 }
 
@@ -205,8 +217,17 @@ chrome.runtime.onMessage.addListener((req, _sender, sendResponse) => {
         const opts = await chrome.storage.local.get('options');
         const enabledTypes = opts.options && Array.isArray(opts.options.enabledTypes) ? opts.options.enabledTypes : null;
         const { result, meta } = anonymize(req.text, { customNames, enabledTypes });
-        await chrome.storage.local.set({ [mapName]: { meta, createdAt: Date.now() } });
-        sendResponse({ ok: true, result, replaced: meta.length, mapName });
+        try {
+          await chrome.storage.local.set({ [mapName]: { meta, createdAt: Date.now() } });
+        } catch (_) {
+          sendResponse({ ok: false, error: 'Ошибка сохранения словаря: превышена квота хранилища. Удалите старые словари.' });
+          return;
+        }
+        const statsByType = meta.reduce((acc, { entityType }) => {
+          acc[entityType] = (acc[entityType] || 0) + 1;
+          return acc;
+        }, {});
+        sendResponse({ ok: true, result, replaced: meta.length, mapName, statsByType });
         return;
       }
 
