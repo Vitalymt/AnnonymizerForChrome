@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Анонимизация PDF — AnnonymizerForChrome</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary-accent: #d00e46;
+      --primary-accent-dark: #a80b38;
+      --primary-accent-light: #fde8ed;
+      --gray-900: #1a1a2e;
+      --gray-700: #4a4a5a;
+      --gray-500: #6c757d;
+      --gray-300: #dee2e6;
+      --gray-200: #e9ecef;
+      --gray-100: #f8f9fa;
+      --white: #ffffff;
+    }
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+      background: var(--gray-100);
+      color: var(--gray-900);
+      padding: 24px;
+      line-height: 1.6;
+    }
+    .page-header { margin-bottom: 24px; }
+    .page-title { font-size: 24px; font-weight: 600; color: var(--gray-900); }
+    .hint { font-size: 14px; color: var(--gray-500); margin-top: 8px; }
+    .card {
+      background: var(--white);
+      border-radius: 12px;
+      border: 1px solid var(--gray-200);
+      padding: 24px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .drop-zone {
+      border: 2px dashed var(--gray-300);
+      border-radius: 12px;
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--gray-500);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .drop-zone:hover, .drop-zone.dragover { border-color: var(--primary-accent); background: var(--primary-accent-light); }
+    .drop-zone input { display: none; }
+    .btn-primary {
+      background: var(--primary-accent);
+      color: var(--white);
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: all 0.2s ease;
+    }
+    .btn-primary:hover {
+      background: var(--primary-accent-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(208, 14, 70, 0.3);
+    }
+    .btn-primary:disabled { background: var(--gray-300); cursor: not-allowed; transform: none; }
+    #status { margin-top: 12px; font-size: 14px; color: var(--gray-700); }
+    #status.error { color: #721c24; }
+    .loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(255,255,255,0.95);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .loading-overlay.active { display: flex; }
+    .loading-text { font-size: 18px; font-weight: 600; color: var(--gray-900); }
+  </style>
+</head>
+<body>
+  <div class="page-header">
+    <h1 class="page-title">Анонимизация PDF</h1>
+    <p class="hint">Загрузите PDF с текстовым слоем. Будет создан новый PDF с заменённым текстом (маркеры вместо PII).</p>
+  </div>
+  <div class="card">
+    <div class="drop-zone" id="dropZone">
+      <input type="file" id="fileInput" accept=".pdf,application/pdf">
+      <p>Перетащите PDF сюда или нажмите для выбора</p>
+    </div>
+    <button class="btn-primary" id="downloadBtn" disabled>Скачать анонимизированный PDF</button>
+    <div id="status"></div>
+    <p id="fontHint" class="hint" style="margin-top:12px;font-size:13px;color:var(--gray-500);"></p>
+  </div>
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-text">Обработка PDF…</div>
+  </div>
+  <script src="pdf.js"></script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+const genMapName = async () => {
+  const resp = await chrome.runtime.sendMessage({ command: 'getMapCounter' });
+  const counter = resp.ok ? resp.counter : 1;
+  return `map_${counter.toString().padStart(5, '0')}`;
+};
+
+const $ = id => document.getElementById(id);
+function setStatus(msg, isError = false) {
+  const s = $('status');
+  s.textContent = msg || '';
+  s.classList.toggle('error', isError);
+}
+
+(async () => {
+  $('mapName').value = await genMapName();
+  const { customNames, options } = await chrome.storage.local.get(['customNames', 'options']);
+  if (customNames && typeof customNames === 'string') $('customNames').value = customNames;
+  if (options && options.darkTheme) document.body.classList.add('dark-theme');
+})();
+
+function formatDate(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+async function loadMaps() {
+  try {
+    const resp = await chrome.runtime.sendMessage({ command: 'getMappings' });
+    const sel = $('mapSelect');
+    sel.innerHTML = '';
+    if (resp.ok && Array.isArray(resp.names) && resp.names.length > 0) {
+      const details = resp.details || {};
+      resp.names.forEach(n => {
+        const opt = document.createElement('option');
+        opt.value = n;
+        opt.textContent = details[n]?.createdAt ? `${n} (${formatDate(details[n].createdAt)})` : n;
+        sel.appendChild(opt);
+      });
+      sel.value = resp.names[resp.names.length - 1];
+    } else {
+      const opt = document.createElement('option');
+      opt.textContent = 'Нет сохраненных словарей';
+      opt.disabled = true;
+      sel.appendChild(opt);
+    }
+  } catch (e) {
+    console.error('Ошибка загрузки словарей:', e);
+  }
+}
+loadMaps();
+
+function getCustomNames() {
+  const raw = ($('customNames').value || '').trim();
+  return raw ? raw.split(/\n/).map(s => s.trim()).filter(Boolean) : [];
+}
+
+$('anonBtn').addEventListener('click', async () => {
+  try {
+    const name = ($('mapName').value || await genMapName()).trim();
+    if (!name) {
+      setStatus('Введите имя словаря', true);
+      return;
+    }
+    const text = await navigator.clipboard.readText();
+    if (!text) {
+      setStatus('Буфер обмена пуст', true);
+      return;
+    }
+    const customNames = getCustomNames();
+    await chrome.storage.local.set({ customNames: $('customNames').value });
+    const res = await chrome.runtime.sendMessage({
+      command: 'anonymize',
+      mapName: name,
+      text,
+      customNames
+    });
+    if (res.ok) {
+      await navigator.clipboard.writeText(res.result);
+      setStatus(`Заменено ${res.replaced} фрагментов, результат скопирован в буфер`);
+      const previewLines = res.result.split(/\n/).slice(0, 3).join('\n');
+      $('preview').textContent = previewLines.length > 280 ? previewLines.slice(0, 280) + '…' : previewLines || '—';
+      if (res.mapName) $('mapName').value = res.mapName;
+      loadMaps();
+    } else {
+      setStatus(`Ошибка: ${res.error}`, true);
+    }
+  } catch (e) {
+    setStatus('Ошибка: ' + e.message, true);
+  }
+});
+
+$('deanonBtn').addEventListener('click', async () => {
+  try {
+    const name = $('mapSelect').value;
+    if (!name) {
+      setStatus('Нет выбранного словаря', true);
+      return;
+    }
+    const text = await navigator.clipboard.readText();
+    if (!text) {
+      setStatus('Буфер обмена пуст', true);
+      return;
+    }
+    const res = await chrome.runtime.sendMessage({ command: 'deanonymize', mapName: name, text });
+    if (res.ok) {
+      await navigator.clipboard.writeText(res.result);
+      setStatus('Текст восстановлен и скопирован в буфер');
+    } else {
+      setStatus(`Ошибка: ${res.error}`, true);
+    }
+  } catch (e) {
+    setStatus('Ошибка: ' + e.message, true);
+  }
+});
+
+$('deleteBtn').addEventListener('click', async () => {
+  const name = $('mapSelect').value;
+  if (!name) {
+    setStatus('Выберите словарь для удаления', true);
+    return;
+  }
+  try {
+    const res = await chrome.runtime.sendMessage({ command: 'deleteMapping', mapName: name });
+    if (res.ok) {
+      setStatus('Словарь удалён');
+      loadMaps();
+    } else {
+      setStatus(`Ошибка: ${res.error}`, true);
+    }
+  } catch (e) {
+    setStatus('Ошибка: ' + e.message, true);
+  }
+});
+
+$('exportBtn').addEventListener('click', async () => {
+  const name = $('mapSelect').value;
+  if (!name) {
+    setStatus('Выберите словарь для экспорта', true);
+    return;
+  }
+  try {
+    const res = await chrome.runtime.sendMessage({ command: 'exportMapping', mapName: name });
+    if (!res.ok) {
+      setStatus(res.error || 'Ошибка экспорта', true);
+      return;
+    }
+    const blob = new Blob([JSON.stringify({ mapName: res.mapName, meta: res.meta }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `anonymizer_${(res.mapName || name).replace(/[^\w\-]/g, '_')}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setStatus('Словарь экспортирован');
+  } catch (e) {
+    setStatus('Ошибка: ' + e.message, true);
+  }
+});
+
+$('importFile').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+    const meta = data.meta ?? data;
+    const mapName = data.mapName || file.name.replace(/\.json$/i, '') || `import_${Date.now()}`;
+    const res = await chrome.runtime.sendMessage({ command: 'importMapping', mapName, meta: Array.isArray(meta) ? meta : [] });
+    if (res.ok) {
+      setStatus('Словарь импортирован: ' + res.mapName);
+      loadMaps();
+    } else {
+      setStatus(res.error || 'Ошибка импорта', true);
+    }
+  } catch (err) {
+    setStatus('Ошибка: неверный файл или формат', true);
+  }
+  e.target.value = '';
+});
+
+$('importBtn').addEventListener('click', () => $('importFile').click());
+
+$('optionsLink').addEventListener('click', (e) => {
+  e.preventDefault();
+  chrome.runtime.openOptionsPage?.();
+});
+$('pdfLink').addEventListener('click', (e) => {
+  e.preventDefault();
+  chrome.tabs.create({ url: chrome.runtime.getURL('pdf.html') });
+});

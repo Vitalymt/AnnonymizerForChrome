@@ -1,0 +1,34 @@
+# Secrets and local env
+.env
+.env.*
+*.local
+openclaw_key
+
+# Backups and temporary artifacts
+*.bak
+*.tmp
+*.temp
+backups/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build/release artifacts
+dist/
+build/
+coverage/
+*.zip
+
+# Python cache (if helper scripts appear later)
+__pycache__/
+*.pyc

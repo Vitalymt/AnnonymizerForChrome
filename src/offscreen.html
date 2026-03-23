@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"></head>
+<body>
+<script>
+(function() {
+  chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+    if (msg.target !== 'offscreen') return;
+    if (msg.command === 'readClipboard') {
+      navigator.clipboard.readText().then(
+        text => sendResponse({ ok: true, text }),
+        err => sendResponse({ ok: false, error: err.message })
+      );
+      return true;
+    }
+    if (msg.command === 'writeClipboard') {
+      navigator.clipboard.writeText(msg.text || '').then(
+        () => sendResponse({ ok: true }),
+        err => sendResponse({ ok: false, error: err.message })
+      );
+      return true;
+    }
+  });
+})();
+</script>
+</body>
+</html>
