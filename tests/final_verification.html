@@ -40,7 +40,7 @@
         const PATTERNS = [
           { type: 'ADDRESS', regex: /(?:Россия|РФ)?[,.\s]*(?:Московская область[,.\s]*)?г\.?\s*[А-ЯЁ][а-яё\-]+[,.\s]+ул\.?\s+[А-ЯЁа-яё\s]+[,.\s]+д\.?\s*\d+[А-ЯЁа-яё]?[,.\s]+(?:кв\.?\s*\d+|офис\.?\s*\d+|каб\.?\s*\d+)/gu },
           { type: 'ADDRESS', regex: /\b\d{6}[,.\s]+(?:Россия|РФ)?[,.\s]*(?:г\.?|город)\s*[А-ЯЁа-яё\-]+[,.\s]+(?:ул\.?|улица)\s+[А-ЯЁа-яё\s]+[,.\s]+д\.?\s*\d+[А-ЯЁа-яё]?(?:[,.\s]+(?:стр\.?|корп\.?)\s*\d+)?(?:[,.\s]+(?:офис|каб\.?)\s*\d+)?/gi },
-          { type: 'FIO', regex: /(^|[\s\n\r\t.,;!?])[А-ЯЁ][а-яё]+(?:-[А-ЯЁ][а-яё]+)?\s+[А-ЯЁ][а-яё]+(?:-[А-ЯЁ][а-яё]+)?\s+[А-ЯЁ][а-яё]+(?:-[А-ЯЁ][а-яё]+)?(?=[\s\n\r\t.,;!?]|$)/g },
+          { type: 'FIO', regex: /(^|[\s\n\r\t.,;!?])[А-ЯЁ][а-яё]+(?:-[А-ЯЁ][а-яё]+)?\s+[А-ЯЁ][а-яё]+(?:-[А-ЯЁ][а-яё]+)?\s+[А-ЯЁ][а-яё]+(?:ович|евич|овна|евна)(?=[\s\n\r\t.,;!?]|$)/g },
           { type: 'BANK_ACCOUNT', regex: /(?:счет|счёт|банковский\s+счет)\s*:?\s*\d{20}|\b\d{20}\b/g },
           { type: 'CORR_ACCOUNT', regex: /(?:корр\.?\s*счет|к\/с)\s*:?\s*\d{20}/gi },
           { type: 'BIK', regex: /(?:БИК|бик)\s*:?\s*\d{9}/gi },
@@ -49,11 +49,11 @@
           { type: 'ИСПОЛНИТЕЛЬ', regex: /(?:Наименование\s+)?Исполнитель\s*[:\—]\s*[^\n]+/gi },
           { type: 'COMPANY', regex: /(?:^|\s)(?:ООО|ЗАО|ОАО|НАО|ИП|ПАО|НПФ|АО|ТОО|ЧП|ГП|ФГУП|МУП|ГУП)\s+(?:«[^»]+»|"[^"]+"|'[^']+'|[А-ЯЁа-яё\-\s]+)|(?:«|"|')(?:ООО|ЗАО|ОАО|НАО|ИП|ПАО|НПФ|АО|ТОО|ЧП|ГП|ФГУП|МУП|ГУП)\s+[^»"']+(?:»|"|')|(?:ООО|ЗАО|ОАО|НАО|ИП|ПАО|НПФ|АО|ТОО|ЧП|ГП|ФГУП|МУП|ГУП)"[^"]+"/gi },
           { type: 'EMAIL', regex: /\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/g },
-          { type: 'SNILS', regex: /\b\d{3}[\s\-]?\d{3}[\s\-]?\d{3}[\s\-]?\d{2}\b/g },
+          { type: 'SNILS', regex: /(?:СНИЛС|снилс)\s*:?\s*\d{3}[\s\-]?\d{3}[\s\-]?\d{3}[\s\-]?\d{2}\b|\b\d{3}-\d{3}-\d{3}-\d{2}\b/g },
           { type: 'KPP', regex: /(?:КПП|кпп)\s*:?\s*\d{9}/gi },
           { type: 'INN_UL', regex: /(?:ИНН|инн)\s*:?\s*\d{12}/gi },
           { type: 'INN_FL', regex: /(?:ИНН|инн)\s*:?\s*\d{10}\b/gi },
-          { type: 'PASSPORT_SERIES', regex: /\b(?:серия\s+)?\d{2}\s+\d{2}\b/gi },
+          { type: 'PASSPORT_SERIES', regex: /\bсерия\s+\d{2}\s+\d{2}\b/gi },
           { type: 'PASSPORT_NUMBER', regex: /(?:паспорт[а-яё]*\s+)?номер\s+\d{6}/gi },
           { type: 'BIRTHDATE', regex: /\b\d{2}\.\d{2}\.\d{4}\b/g },
           { type: 'OGRN', regex: /(?:ОГРН|огрн)\s*:?\s*\d{13}/gi },
@@ -67,52 +67,51 @@
 
         function anonymize(text) {
           let meta = [];
-          let result = text;
           let replacements = [];
 
           PATTERNS.forEach(({ type, regex }) => {
             let idx = 1;
             let match;
             regex.lastIndex = 0;
-            
+
             while ((match = regex.exec(text)) !== null) {
-              // Для паттернов с группами захвата, используем правильную часть match
               let matchText = match[0];
               let startIndex = match.index;
-              
-              // Для паттернов с группами захвата (начинающихся с (^|...))
+
               if (match[1] !== undefined && (match[1] === '' || /^[\s\n\r\t.,;!?]/.test(match[1]))) {
                 matchText = match[0].substring(match[1].length);
                 startIndex = match.index + match[1].length;
               }
-              
-              const overlaps = replacements.some(r => 
+
+              const overlaps = replacements.some(r =>
                 (startIndex < r.end && startIndex + matchText.length > r.start)
               );
-              
+
               if (!overlaps) {
                 const marker = genMarker(type, idx++);
-                replacements.push({ 
-                  start: startIndex, 
-                  end: startIndex + matchText.length, 
-                  original: matchText, 
-                  marker: marker, 
+                replacements.push({
+                  start: startIndex,
+                  end: startIndex + matchText.length,
+                  original: matchText,
+                  marker: marker,
                   entityType: type
                 });
               }
             }
           });
 
-          // Сортируем по позиции в обратном порядке для корректной замены
-          replacements.sort((a, b) => b.start - a.start);
+          replacements.sort((a, b) => a.start - b.start);
 
-          // Выполняем замены
+          const parts = [];
+          let cursor = 0;
           replacements.forEach(({ start, end, marker, original, entityType }) => {
-            result = result.slice(0, start) + marker + result.slice(end);
+            parts.push(text.slice(cursor, start), marker);
+            cursor = end;
             meta.push({ marker, original, entityType });
           });
+          parts.push(text.slice(cursor));
+          const result = parts.join('');
 
-          meta.reverse();
           return { result, meta };
         }
 
