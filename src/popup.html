@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>AnnonymizerForChrome</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary-accent: #d00e46;
+      --primary-accent-dark: #a80b38;
+      --primary-accent-light: #fde8ed;
+      --gray-900: #1a1a2e;
+      --gray-700: #4a4a5a;
+      --gray-500: #6c757d;
+      --gray-300: #dee2e6;
+      --gray-200: #e9ecef;
+      --gray-100: #f8f9fa;
+      --white: #ffffff;
+      --success: #28a745;
+    }
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+      background: var(--gray-100);
+      color: var(--gray-900);
+      width: 400px;
+      min-height: 320px;
+      padding: 16px;
+      line-height: 1.5;
+    }
+    .card {
+      background: var(--white);
+      border-radius: 12px;
+      border: 1px solid var(--gray-200);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gray-500);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+    input, select, textarea {
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px 12px;
+      border: 1px solid var(--gray-300);
+      border-radius: 8px;
+      font-size: 14px;
+      background: var(--white);
+      color: var(--gray-900);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary-accent);
+      box-shadow: 0 0 0 3px var(--primary-accent-light);
+    }
+    textarea {
+      min-height: 52px;
+      resize: vertical;
+    }
+    .hint {
+      font-size: 11px;
+      color: var(--gray-500);
+      margin-top: 4px;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .row button { flex: 1; }
+    .btn-primary {
+      background: var(--primary-accent);
+      color: var(--white);
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 8px;
+      transition: all 0.2s ease;
+    }
+    .btn-primary:hover {
+      background: var(--primary-accent-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(208, 14, 70, 0.3);
+    }
+    .btn-secondary {
+      background: var(--white);
+      color: var(--gray-700);
+      border: 1px solid var(--gray-300);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-secondary:hover {
+      border-color: var(--primary-accent);
+      color: var(--primary-accent);
+    }
+    input[type=file] { display: none; }
+    .preview {
+      font-size: 12px;
+      max-height: 72px;
+      overflow: auto;
+      background: var(--gray-100);
+      padding: 10px;
+      margin-top: 8px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--gray-700);
+    }
+    #status {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--success);
+      padding: 8px 12px;
+      background: #d4edda;
+      border-radius: 8px;
+      min-height: 20px;
+    }
+    #status.error { color: #721c24; background: #f8d7da; }
+    .footer-links {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+    }
+    .footer-links a {
+      color: var(--gray-500);
+      text-decoration: none;
+    }
+    .footer-links a:hover { color: var(--primary-accent); }
+    body.dark-theme { --gray-100: #1a1a2e; --gray-200: #2d2d44; --gray-300: #4a4a5a; --gray-500: #9ca3af; --gray-700: #d1d5db; --gray-900: #f3f4f6; --white: #252538; background: #1a1a2e; color: #f3f4f6; }
+    body.dark-theme .card { background: #252538; border-color: #2d2d44; }
+    body.dark-theme input, body.dark-theme select, body.dark-theme textarea { background: #1a1a2e; border-color: #4a4a5a; color: #f3f4f6; }
+    body.dark-theme .preview { background: #1a1a2e; color: #d1d5db; }
+    body.dark-theme #status { background: #164a16; color: #86ef86; }
+    body.dark-theme #status.error { background: #4a1616; color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="card-title">Анонимизация</div>
+    <input id="mapName" placeholder="Имя словаря (например: ТЗ от 01.02.2025)">
+    <textarea id="customNames" placeholder="Доп. названия для замены (по одному на строку)"></textarea>
+    <span class="hint">Используется при анонимизации ТЗ</span>
+    <button class="btn-primary" id="anonBtn">Анонимизировать из буфера</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Деанонимизация</div>
+    <select id="mapSelect"></select>
+    <div class="row">
+      <button class="btn-primary" id="deanonBtn" style="margin-top:8px">Восстановить из буфера</button>
+      <button class="btn-secondary" id="deleteBtn" title="Удалить выбранный словарь" style="margin-top:8px">Удалить</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Экспорт / Импорт</div>
+    <div class="row">
+      <button class="btn-secondary" id="exportBtn">Экспорт</button>
+      <button class="btn-secondary" id="importBtn">Импорт</button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json">
+  </div>
+
+  <div class="card">
+    <div class="card-title">Превью</div>
+    <div id="preview" class="preview"></div>
+  </div>
+
+  <div id="status"></div>
+  <div class="footer-links">
+    <a href="#" id="optionsLink">Настройки</a>
+    <a href="#" id="pdfLink">Анонимизация PDF</a>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
