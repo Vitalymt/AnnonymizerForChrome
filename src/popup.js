@@ -11,12 +11,37 @@ function setStatus(msg, isError = false) {
   s.classList.toggle('error', isError);
 }
 
+function updateCustomNamesCount() {
+  const lines = getCustomNames();
+  const badge = $('customNamesCount');
+  const ta = $('customNames');
+  if (!badge) return;
+  if (lines.length > 0) {
+    badge.textContent = `${lines.length} ${lines.length === 1 ? 'имя' : 'имён'}`;
+    badge.classList.add('active');
+    ta.classList.add('has-content');
+  } else {
+    badge.textContent = '';
+    badge.classList.remove('active');
+    ta.classList.remove('has-content');
+  }
+}
+
 (async () => {
   $('mapName').value = await genMapName();
   const { customNames, options } = await chrome.storage.local.get(['customNames', 'options']);
   if (customNames && typeof customNames === 'string') $('customNames').value = customNames;
   if (options && options.darkTheme) document.body.classList.add('dark-theme');
+  updateCustomNamesCount();
 })();
+
+$('customNames').addEventListener('input', updateCustomNamesCount);
+
+$('clearCustomNames').addEventListener('click', () => {
+  $('customNames').value = '';
+  chrome.storage.local.set({ customNames: '' });
+  updateCustomNamesCount();
+});
 
 const TYPE_LABELS = {
   FIO: 'ФИО', EMAIL: 'Email', PHONE: 'Телефон', INN_UL: 'ИНН (юр.л.)',

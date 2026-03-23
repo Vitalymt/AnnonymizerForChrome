@@ -164,14 +164,25 @@
     .stats-row { color: var(--gray-500); }
     body.dark-theme .stats { color: #d1d5db; }
     body.dark-theme .stats-row { color: #9ca3af; }
+    .custom-names-header { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+    #customNamesCount { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: #fff3cd; color: #856404; border: 1px solid #ffc107; display: none; }
+    #customNamesCount.active { display: inline-block; }
+    #clearCustomNames { font-size: 11px; color: var(--gray-500); background: none; border: none; cursor: pointer; padding: 2px 4px; text-decoration: underline; }
+    #clearCustomNames:hover { color: var(--primary-accent); }
+    textarea.has-content { border-color: #ffc107 !important; }
+    body.dark-theme #customNamesCount { background: #3d2c00; color: #ffc107; border-color: #856404; }
   </style>
 </head>
 <body>
   <div class="card">
     <div class="card-title">Анонимизация</div>
     <input id="mapName" placeholder="Имя словаря (например: ТЗ от 01.02.2025)">
-    <textarea id="customNames" placeholder="Доп. названия для замены (по одному на строку)"></textarea>
-    <span class="hint">Используется при анонимизации ТЗ</span>
+    <div class="custom-names-header">
+      <span style="font-size:12px;color:var(--gray-500)">Доп. замены <span id="customNamesCount"></span></span>
+      <button id="clearCustomNames" title="Очистить поле">✕ Очистить</button>
+    </div>
+    <textarea id="customNames" placeholder="Доп. названия (по одному на строку). Заменяются до стандартных PII-паттернов — оставь пустым если не нужно."></textarea>
+    <span class="hint">Если здесь что-то есть — это заменится первым и может заблокировать автодетект PII</span>
     <button class="btn-primary" id="anonBtn">Анонимизировать из буфера</button>
   </div>
 
