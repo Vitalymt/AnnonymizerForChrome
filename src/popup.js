@@ -11,12 +11,55 @@ function setStatus(msg, isError = false) {
   s.classList.toggle('error', isError);
 }
 
+function updateCustomNamesCount() {
+  const lines = getCustomNames();
+  const badge = $('customNamesCount');
+  const ta = $('customNames');
+  const warning = $('customNamesWarning');
+  if (!badge) return;
+  if (lines.length > 0) {
+    badge.textContent = `${lines.length} ${lines.length === 1 ? 'имя' : 'имён'}`;
+    badge.classList.add('active');
+    if (ta) ta.classList.add('has-content');
+    if (warning) warning.classList.add('active');
+  } else {
+    badge.textContent = '';
+    badge.classList.remove('active');
+    if (ta) ta.classList.remove('has-content');
+    if (warning) warning.classList.remove('active');
+  }
+}
+
+function setCustomNamesOpen(open) {
+  const body = $('customNamesBody');
+  const arrow = $('customNamesArrow');
+  if (body) body.classList.toggle('open', open);
+  if (arrow) arrow.classList.toggle('open', open);
+}
+
+$('customNamesToggle').addEventListener('click', () => {
+  const body = $('customNamesBody');
+  if (!body) return;
+  setCustomNamesOpen(!body.classList.contains('open'));
+});
+
 (async () => {
   $('mapName').value = await genMapName();
   const { customNames, options } = await chrome.storage.local.get(['customNames', 'options']);
   if (customNames && typeof customNames === 'string') $('customNames').value = customNames;
   if (options && options.darkTheme) document.body.classList.add('dark-theme');
+  updateCustomNamesCount();
+  // Авторасрытие секции если есть загруженные имена
+  if (customNames && customNames.trim()) setCustomNamesOpen(true);
 })();
+
+$('customNames').addEventListener('input', updateCustomNamesCount);
+
+$('clearCustomNames').addEventListener('click', () => {
+  $('customNames').value = '';
+  chrome.storage.local.set({ customNames: '' });
+  updateCustomNamesCount();
+});
 
 const TYPE_LABELS = {
   FIO: 'ФИО', EMAIL: 'Email', PHONE: 'Телефон', INN_UL: 'ИНН (юр.л.)',
@@ -81,7 +124,7 @@ loadMaps();
 
 function getCustomNames() {
   const raw = ($('customNames').value || '').trim();
-  return raw ? raw.split(/\n/).map(s => s.trim()).filter(Boolean) : [];
+  return raw ? raw.split(/\n/).map(s => s.trim()).filter(s => s.length >= 3) : [];
 }
 
 $('anonBtn').addEventListener('click', async () => {
