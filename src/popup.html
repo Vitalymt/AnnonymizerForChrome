@@ -164,25 +164,40 @@
     .stats-row { color: var(--gray-500); }
     body.dark-theme .stats { color: #d1d5db; }
     body.dark-theme .stats-row { color: #9ca3af; }
-    .custom-names-header { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+    .custom-names-header { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; cursor: pointer; user-select: none; }
+    .custom-names-header:hover .custom-names-toggle-label { color: var(--primary-accent); }
+    .custom-names-toggle-label { font-size: 12px; color: var(--gray-500); display: flex; align-items: center; gap: 4px; }
+    .custom-names-toggle-arrow { font-size: 10px; transition: transform 0.2s; display: inline-block; }
+    .custom-names-toggle-arrow.open { transform: rotate(90deg); }
     #customNamesCount { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: #fff3cd; color: #856404; border: 1px solid #ffc107; display: none; }
     #customNamesCount.active { display: inline-block; }
     #clearCustomNames { font-size: 11px; color: var(--gray-500); background: none; border: none; cursor: pointer; padding: 2px 4px; text-decoration: underline; }
     #clearCustomNames:hover { color: var(--primary-accent); }
+    .custom-names-body { display: none; }
+    .custom-names-body.open { display: block; }
     textarea.has-content { border-color: #ffc107 !important; }
+    #customNamesWarning { display: none; font-size: 11px; color: #856404; background: #fff3cd; border: 1px solid #ffc107; border-radius: 6px; padding: 6px 10px; margin-top: 6px; }
+    #customNamesWarning.active { display: block; }
     body.dark-theme #customNamesCount { background: #3d2c00; color: #ffc107; border-color: #856404; }
+    body.dark-theme #customNamesWarning { background: #3d2c00; color: #ffc107; border-color: #856404; }
   </style>
 </head>
 <body>
   <div class="card">
     <div class="card-title">Анонимизация</div>
     <input id="mapName" placeholder="Имя словаря (например: ТЗ от 01.02.2025)">
-    <div class="custom-names-header">
-      <span style="font-size:12px;color:var(--gray-500)">Доп. замены <span id="customNamesCount"></span></span>
-      <button id="clearCustomNames" title="Очистить поле">✕ Очистить</button>
+    <div class="custom-names-header" id="customNamesToggle">
+      <span class="custom-names-toggle-label">
+        <span class="custom-names-toggle-arrow" id="customNamesArrow">▶</span>
+        Доп. замены <span id="customNamesCount"></span>
+      </span>
+      <button id="clearCustomNames" title="Очистить поле" onclick="event.stopPropagation()">✕ Очистить</button>
     </div>
-    <textarea id="customNames" placeholder="Доп. названия (по одному на строку). Заменяются до стандартных PII-паттернов — оставь пустым если не нужно."></textarea>
-    <span class="hint">Если здесь что-то есть — это заменится первым и может заблокировать автодетект PII</span>
+    <div id="customNamesWarning" class="customNamesWarning">⚠ Список активен — все фрагменты из него заменятся до автодетекта PII. Если это лишнее — очистите выше.</div>
+    <div class="custom-names-body" id="customNamesBody">
+      <textarea id="customNames" placeholder="Доп. названия (по одному на строку, мин. 3 символа). Заменяются до стандартных PII-паттернов — оставь пустым если не нужно."></textarea>
+      <span class="hint">Только конкретные имена/названия, которые автодетект не поймает</span>
+    </div>
     <button class="btn-primary" id="anonBtn">Анонимизировать из буфера</button>
   </div>
 
