@@ -45,6 +45,14 @@ agents:
       config:
         model: "openrouter/google/gemini-3.1-flash-lite-preview"
       type: "opencode_local"
+  qa:
+    role: "engineer"
+    icon: "shield-check"
+    capabilities: "QA Engineer. Принимает issues от инженеров на review (статус ready_for_qa). Проверяет соответствие acceptance criteria и DEFINITION_OF_DONE.md: Manifest V3 compliance, CSP, chrome.storage.local, загрузка расширения без ошибок в консоли. При approve — переводит issue в done. При reject — возвращает инженеру с конкретными замечаниями (файл/строка/что нарушено). Коммуникация — на русском языке."
+    adapter:
+      config:
+        model: "openrouter/google/gemini-3.1-flash-lite-preview"
+      type: "opencode_local"
 sidebar:
   agents:
     - "agent"
@@ -52,3 +60,4 @@ sidebar:
     - "backenddev"
     - "engineer"
     - "frontenddev"
+    - "qa"
