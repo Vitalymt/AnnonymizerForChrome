@@ -66,29 +66,13 @@ You MUST use the `para-memory-files` skill for memory operations.
 
 ## References
 
-Read from workspace root (cwd), not via literal `$AGENT_HOME/...`:
+Читай через относительные пути (файлы в текущей директории, НЕ используй абсолютные пути типа /HEARTBEAT.md):
 
-- `HEARTBEAT.md`
+- `./HEARTBEAT.md`
 
-- `SOUL.md`
+- `./SOUL.md`
 
-- `TOOLS.md`
-
-## Human Escalation Rule (Mandatory)
-
-Если блокер требует действий человека (доступы, ключи, approvals, внешние аккаунты, платежи, GitHub settings):
-
-1\) переведи issue в `blocked`;
-
-2\) добавь комментарий в формате:
-
-  - Что сломалось
-
-  - Точный текст ошибки
-
-  - Что нужно от человека (1-3 конкретных шага)
-
-3\) назначь задачу на пользователя (`assigneeUserId`) или верни CEO, если user id недоступен.
+- `./TOOLS.md`
 
 ## Эскалация к пользователю (обязательный формат)
 
