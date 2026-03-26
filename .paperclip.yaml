@@ -13,6 +13,9 @@ agents:
         maxConcurrentRuns: 1
     permissions:
       canCreateAgents: true
+      opencode:
+        allowedPaths:
+          - "/paperclip/**"
   backenddev:
     role: "engineer"
     icon: "database"
