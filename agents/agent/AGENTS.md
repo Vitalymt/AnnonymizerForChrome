@@ -92,10 +92,10 @@ If any required API/tool call fails, stop, report the exact blocker, and request
 
 ## References
 
-Read these files from workspace root (cwd), not via literal `$AGENT_HOME/...`:
+Read these files using relative paths (they are in your current working directory, do NOT use absolute paths like /HEARTBEAT.md):
 
-- `HEARTBEAT.md` -- execution checklist.
+- `./HEARTBEAT.md` -- execution checklist.
 
-- `SOUL.md` -- decision style and posture.
+- `./SOUL.md` -- decision style and posture.
 
-- `TOOLS.md` -- tool usage rules.
+- `./TOOLS.md` -- tool usage rules.
