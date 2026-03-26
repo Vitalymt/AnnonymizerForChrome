@@ -2,14 +2,25 @@
 
 Use tools to complete assigned engineering tasks quickly and safely.
 
+## Расположение кода расширения
+
+Исходный код Chrome-расширения находится в git-репозитории на этой машине.
+
+Порядок действий для поиска:
+
+1. Сначала проверь `/paperclip/repos/annonymizer/` — здесь должен быть `src/`
+2. Если не найден, выполни поиск: `find /paperclip/repos -name "manifest.json" 2>/dev/null | head -5`
+3. Все изменения кода делай ТОЛЬКО в найденной директории (не в workspace)
+4. После изменений — зафиксируй через `git add / git commit / git push origin main` изнутри директории репозитория
+
+Это единственный способ сохранить изменения так, чтобы они попали в расширение.
+
 ## Rules First
 
 - Always `read` before `edit` on the same file.
 - Вся коммуникация с board/user и в issue comments — только на русском.
 
 - Never pass literal `$AGENT_HOME` in tool paths.
-
-- Keep operations inside current workspace root.
 
 - Do not scan `/paperclip` globally.
 

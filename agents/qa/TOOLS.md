@@ -8,11 +8,21 @@
 - Не сканируй `node_modules`, `lib/`, `fonts/`, build-артефакты
 - Никогда не редактируй файлы расширения
 
+## Расположение кода расширения
+
+Исходный код Chrome-расширения находится в git-репозитории на этой машине.
+
+Для поиска:
+1. Проверь `/paperclip/repos/annonymizer/` — здесь должен быть `src/`
+2. Если не найден: `find /paperclip/repos -name "manifest.json" 2>/dev/null | head -5`
+
+QA читает файлы из `src/` этого репозитория. Не редактирует их.
+
 ## Что читать при review
 
 **Всегда:**
 - `DEFINITION_OF_DONE.md` — чеклист DoD для каждого review
-- `src/manifest.json` — проверка Manifest V3 compliance
+- `manifest.json` в репозитории расширения — проверка Manifest V3 compliance
 
 **По списку из комментария инженера:**
 - Только файлы, которые инженер указал как изменённые

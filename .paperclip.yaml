@@ -24,6 +24,10 @@ agents:
       config:
         model: "openrouter/google/gemini-3.1-flash-lite-preview"
       type: "opencode_local"
+    permissions:
+      opencode:
+        allowedPaths:
+          - "/paperclip/**"
   engineer:
     role: "engineer"
     icon: "code"
@@ -32,6 +36,10 @@ agents:
       config:
         model: "openrouter/google/gemini-3.1-flash-lite-preview"
       type: "opencode_local"
+    permissions:
+      opencode:
+        allowedPaths:
+          - "/paperclip/**"
   engineeringmanager:
     role: "pm"
     icon: "target"
@@ -40,6 +48,10 @@ agents:
       config:
         model: "openrouter/google/gemini-3.1-flash-lite-preview"
       type: "opencode_local"
+    permissions:
+      opencode:
+        allowedPaths:
+          - "/paperclip/**"
   frontenddev:
     role: "engineer"
     icon: "puzzle"
@@ -48,6 +60,10 @@ agents:
       config:
         model: "openrouter/google/gemini-3.1-flash-lite-preview"
       type: "opencode_local"
+    permissions:
+      opencode:
+        allowedPaths:
+          - "/paperclip/**"
   qa:
     role: "engineer"
     icon: "shield-check"
@@ -56,6 +72,10 @@ agents:
       config:
         model: "openrouter/google/gemini-3.1-flash-lite-preview"
       type: "opencode_local"
+    permissions:
+      opencode:
+        allowedPaths:
+          - "/paperclip/**"
 sidebar:
   agents:
     - "agent"
