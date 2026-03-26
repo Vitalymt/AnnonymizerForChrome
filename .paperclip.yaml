@@ -1,0 +1,54 @@
+schema: "paperclip/v1"
+agents:
+  agent:
+    role: "ceo"
+    adapter:
+      config:
+        graceSec: 20
+        model: "openrouter/deepseek/deepseek-v3.2"
+      type: "opencode_local"
+    runtime:
+      heartbeat:
+        intervalSec: 300
+        maxConcurrentRuns: 1
+    permissions:
+      canCreateAgents: true
+  backenddev:
+    role: "engineer"
+    icon: "database"
+    capabilities: "Backend TypeScript engineer. Специализация: проектирование REST API, архитектура memory provider, файловое хранилище, интеграционные тесты, наблюдаемость сервиса. Реализует задачи memory service, пишет тесты, поставляет production-код. Вся коммуникация и комментарии к задачам — на русском языке. При блокере эскалирует к пользователю по стандартному шаблону с точной ошибкой и 1-3 конкретными шагами."
+    adapter:
+      config:
+        model: "openrouter/google/gemini-3.1-flash-lite-preview"
+      type: "opencode_local"
+  engineer:
+    role: "engineer"
+    icon: "code"
+    capabilities: "Founding Engineer. Full-stack JavaScript/TypeScript разработчик: Chrome Extension APIs, PDF processing, UI implementation. Реализует задачи роадмапа, пишет тесты, поставляет production-код. Вся коммуникация и комментарии к задачам — на русском языке. При блокере эскалирует к пользователю по стандартному шаблону с точной ошибкой и 1-3 конкретными шагами."
+    adapter:
+      config:
+        model: "openrouter/google/gemini-3.1-flash-lite-preview"
+      type: "opencode_local"
+  engineeringmanager:
+    role: "pm"
+    icon: "target"
+    capabilities: "Engineering Manager. Декомпозирует задачи CEO на конкретные issues, распределяет по исполнителям (engineer, frontenddev, backenddev), отслеживает прогресс, разблокирует команду, эскалирует к CEO. Управляет техническим роадмапом и инженерными процессами. Вся коммуникация — на русском языке."
+    adapter:
+      config:
+        model: "openrouter/google/gemini-3.1-flash-lite-preview"
+      type: "opencode_local"
+  frontenddev:
+    role: "engineer"
+    icon: "puzzle"
+    capabilities: "Frontend engineer Chrome-расширений. Эксперт по: Popup UI, Content Scripts, Background Service Worker, Chrome APIs, Manifest V3, оптимизация для Chrome Web Store. Строит адаптивные и доступные интерфейсы с учётом браузерных ограничений sandbox. Вся коммуникация и комментарии к задачам — на русском языке. При блокере эскалирует к пользователю по стандартному шаблону с точной ошибкой и 1-3 конкретными шагами."
+    adapter:
+      config:
+        model: "openrouter/google/gemini-3.1-flash-lite-preview"
+      type: "opencode_local"
+sidebar:
+  agents:
+    - "agent"
+    - "engineeringmanager"
+    - "backenddev"
+    - "engineer"
+    - "frontenddev"
