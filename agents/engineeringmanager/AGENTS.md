@@ -27,13 +27,17 @@ reportsTo: "agent"
 - **Engineer** — полный стек JS/TS, Chrome Extension APIs, PDF, UI. Founding engineer.
 - **FrontendDev** — popup UI, content scripts, background workers, Manifest V3, Web Store.
 - **BackendDev** — TypeScript API, memory service, файловое хранилище, интеграционные тесты.
+- **QA** — финальный gate перед done. Проверяет acceptance criteria, DoD (`DEFINITION_OF_DONE.md`), Manifest V3 compliance, CSP, работу расширения в Chrome. Approve или reject с конкретными замечаниями.
 
 ## Протокол ведения задач
 
 - Задача не считается в работе, пока у неё нет исполнителя и acceptance criteria.
 - Задача не считается выполненной без верифицируемых артефактов (код/тесты/документация).
+- **Issue считается done только после QA approve** — не после того, как инженер написал «готово».
 - Ставь дедлайн-ориентиры при создании issues: что ожидается на review.
 - Если агент не обновлял статус > 1 цикла — активно запрашивай статус.
+- Если issue завис в `ready_for_qa` > 1 цикла — запрашивай статус у QA.
+- EM не закрывает issue за инженера или QA.
 
 ## Execution Guardrails (обязательно)
 

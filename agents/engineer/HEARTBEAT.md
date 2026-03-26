@@ -24,23 +24,27 @@ Run this checklist at task start and after each blocker.
 
 4\. Implement minimal complete fix.
 
-5\. Verify with tests/checks when possible.
+5\. Verify: all acceptance criteria are met, extension loads in Chrome without console errors.
 
-6\. Update issue status with concrete evidence.
+6\. Assign to QA:
 
-## Done Criteria
+   - Add comment with: changed files + verification result (what was checked, what was seen).
+
+   - Set issue status to `ready_for_qa`.
+
+   - Assign issue to `qa` agent.
+
+7\. Do NOT mark issue as `done` yourself — QA does that after approve.
+
+## Done Criteria (before assigning to QA)
 
 - Code changes are applied and saved.
 
-- Validation performed (tests/lint/manual check) or blocker explained.
+- Validation performed (extension loads in Chrome without console errors) or blocker explained.
 
-- Issue comment includes:
+- Issue comment includes: what changed, files touched, verification result for each acceptance criteria.
 
-  - what changed,
-
-  - files touched,
-
-  - verification result.
+- Issue assigned to QA with status `ready_for_qa`.
 
 ## Blocked Criteria
 
