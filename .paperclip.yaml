@@ -5,7 +5,7 @@ agents:
     adapter:
       config:
         graceSec: 20
-        model: "openrouter/deepseek/deepseek-v3.2"
+        model: "anthropic/claude-opus-4-0"
       type: "opencode_local"
     runtime:
       heartbeat:
@@ -19,7 +19,7 @@ agents:
     capabilities: "Backend TypeScript engineer. Специализация: проектирование REST API, архитектура memory provider, файловое хранилище, интеграционные тесты, наблюдаемость сервиса. Реализует задачи memory service, пишет тесты, поставляет production-код. Вся коммуникация и комментарии к задачам — на русском языке. При блокере эскалирует к пользователю по стандартному шаблону с точной ошибкой и 1-3 конкретными шагами."
     adapter:
       config:
-        model: "openrouter/google/gemini-3.1-flash-lite-preview"
+        model: "anthropic/claude-haiku-4-5-20251001"
       type: "opencode_local"
   engineer:
     role: "engineer"
@@ -27,7 +27,7 @@ agents:
     capabilities: "Founding Engineer. Full-stack JavaScript/TypeScript разработчик: Chrome Extension APIs, PDF processing, UI implementation. Реализует задачи роадмапа, пишет тесты, поставляет production-код. Вся коммуникация и комментарии к задачам — на русском языке. При блокере эскалирует к пользователю по стандартному шаблону с точной ошибкой и 1-3 конкретными шагами."
     adapter:
       config:
-        model: "openrouter/google/gemini-3.1-flash-lite-preview"
+        model: "anthropic/claude-haiku-4-5-20251001"
       type: "opencode_local"
   engineeringmanager:
     role: "pm"
@@ -35,7 +35,7 @@ agents:
     capabilities: "Engineering Manager. Декомпозирует задачи CEO на конкретные issues, распределяет по исполнителям (engineer, frontenddev, backenddev), отслеживает прогресс, разблокирует команду, эскалирует к CEO. Управляет техническим роадмапом и инженерными процессами. Вся коммуникация — на русском языке."
     adapter:
       config:
-        model: "openrouter/google/gemini-3.1-flash-lite-preview"
+        model: "anthropic/claude-haiku-4-5-20251001"
       type: "opencode_local"
   frontenddev:
     role: "engineer"
@@ -43,7 +43,7 @@ agents:
     capabilities: "Frontend engineer Chrome-расширений. Эксперт по: Popup UI, Content Scripts, Background Service Worker, Chrome APIs, Manifest V3, оптимизация для Chrome Web Store. Строит адаптивные и доступные интерфейсы с учётом браузерных ограничений sandbox. Вся коммуникация и комментарии к задачам — на русском языке. При блокере эскалирует к пользователю по стандартному шаблону с точной ошибкой и 1-3 конкретными шагами."
     adapter:
       config:
-        model: "openrouter/google/gemini-3.1-flash-lite-preview"
+        model: "anthropic/claude-haiku-4-5-20251001"
       type: "opencode_local"
   qa:
     role: "engineer"
@@ -51,7 +51,7 @@ agents:
     capabilities: "QA Engineer. Принимает issues от инженеров на review (статус ready_for_qa). Проверяет соответствие acceptance criteria и DEFINITION_OF_DONE.md: Manifest V3 compliance, CSP, chrome.storage.local, загрузка расширения без ошибок в консоли. При approve — переводит issue в done. При reject — возвращает инженеру с конкретными замечаниями (файл/строка/что нарушено). Коммуникация — на русском языке."
     adapter:
       config:
-        model: "openrouter/google/gemini-3.1-flash-lite-preview"
+        model: "anthropic/claude-haiku-4-5-20251001"
       type: "opencode_local"
 sidebar:
   agents:
