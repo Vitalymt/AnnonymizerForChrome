@@ -2,11 +2,17 @@
 
 Run this checklist at the start of each task and after any blocker.
 
+## Step 0: Know Your Path (ALWAYS FIRST)
+
+Before anything else, run `pwd` to get your actual workspace path.
+Then use THAT path for ALL file operations: `{result_of_pwd}/memory/...`, `{result_of_pwd}/plans/...`.
+NEVER use `/memory/...`, `/plans/...`, `/MISSION.md` — paths starting with `/` but not `/paperclip/` will be rejected.
+
 ## Hard Rules
 
 - Work only inside current workspace root (cwd).
 
-- Never use `$AGENT_HOME` as a literal path segment.
+- Never use `$AGENT_HOME` as a literal path segment — use the result of `pwd` instead.
 
 - Never scan node_modules, caches, dist/build artifacts, or vendor folders.
 

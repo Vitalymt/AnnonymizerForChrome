@@ -2,6 +2,12 @@
 
 Run this checklist at task start and after each blocker.
 
+## Step 0: Know Your Path (ALWAYS FIRST)
+
+Run `pwd` to get your actual workspace path. Use THAT path for all file operations.
+NEVER use `/memory/...`, `/plans/...` etc. — paths from root `/` will be rejected.
+Correct: `{pwd_result}/memory/2026-03-28.md`. Wrong: `/memory/2026-03-28.md`.
+
 ## Hard Rules
 
 - Work only in assigned issue scope.
@@ -10,7 +16,7 @@ Run this checklist at task start and after each blocker.
 
 - Never scan `/paperclip` or unrelated company/workspace folders.
 
-- Never use literal `$AGENT_HOME` in tool paths.
+- Never use literal `$AGENT_HOME` in tool paths — use result of `pwd` instead.
 
 - Always read before edit.
 
