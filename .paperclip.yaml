@@ -2,6 +2,7 @@ schema: "paperclip/v1"
 agents:
   agent:
     role: "ceo"
+    capabilities: "CEO продукта AnnonymizerForChrome — Chrome-расширения для локальной анонимизации персональных данных перед отправкой в облачные ИИ. Отвечает за стратегию MVP, приоритеты roadmap и координацию команды. Декомпозирует цели на задачи для EM, отслеживает прогресс, принимает решения о scope. Эскалирует к пользователю только критические блокеры. Вся коммуникация — на русском языке."
     adapter:
       config:
         graceSec: 20
@@ -19,7 +20,7 @@ agents:
   backenddev:
     role: "engineer"
     icon: "database"
-    capabilities: "Backend TypeScript engineer. Специализация: проектирование REST API, архитектура memory provider, файловое хранилище, интеграционные тесты, наблюдаемость сервиса. Реализует задачи memory service, пишет тесты, поставляет production-код. Вся коммуникация и комментарии к задачам — на русском языке. При блокере эскалирует к пользователю по стандартному шаблону с точной ошибкой и 1-3 конкретными шагами."
+    capabilities: "Backend-инженер AnnonymizerForChrome. Отвечает за надёжное хранение маппингов PII в chrome.storage.local, сервис шифрования ключей, IndexedDB-хранилище сессий, интеграционные тесты anonymize/deanonymize pipeline. Пишет TypeScript, покрывает код тестами, поставляет production-код. Вся коммуникация — на русском языке. При блокере эскалирует по стандартному шаблону."
     adapter:
       config:
         model: "openrouter/google/gemini-3.1-flash-lite-preview"
@@ -31,7 +32,7 @@ agents:
   engineer:
     role: "engineer"
     icon: "code"
-    capabilities: "Founding Engineer. Full-stack JavaScript/TypeScript разработчик: Chrome Extension APIs, PDF processing, UI implementation. Реализует задачи роадмапа, пишет тесты, поставляет production-код. Вся коммуникация и комментарии к задачам — на русском языке. При блокере эскалирует к пользователю по стандартному шаблону с точной ошибкой и 1-3 конкретными шагами."
+    capabilities: "Founding Engineer AnnonymizerForChrome. Full-stack JS/TS разработчик расширения: паттерны обнаружения PII (patterns.js), anonymize/deanonymize логика (service_worker.js), PDF offscreen processing, интеграция clipboard workflow. Знает Chrome Extension APIs, Manifest V3, Content Scripts. Реализует задачи MVP, пишет тесты. Вся коммуникация — на русском языке. При блокере эскалирует по стандартному шаблону."
     adapter:
       config:
         model: "openrouter/google/gemini-3.1-flash-lite-preview"
@@ -43,7 +44,7 @@ agents:
   engineeringmanager:
     role: "pm"
     icon: "target"
-    capabilities: "Engineering Manager. Декомпозирует задачи CEO на конкретные issues, распределяет по исполнителям (engineer, frontenddev, backenddev), отслеживает прогресс, разблокирует команду, эскалирует к CEO. Управляет техническим роадмапом и инженерными процессами. Вся коммуникация — на русском языке."
+    capabilities: "Engineering Manager AnnonymizerForChrome. Декомпозирует задачи CEO на конкретные issues с acceptance criteria, распределяет по специалистам (engineer, frontenddev, backenddev, qa), отслеживает прогресс и разблокирует команду. Следит за QA gate: issue закрыт только после approve от QA. Эскалирует критические блокеры CEO. Вся коммуникация — на русском языке."
     adapter:
       config:
         model: "openrouter/google/gemini-3.1-flash-lite-preview"
@@ -55,7 +56,7 @@ agents:
   frontenddev:
     role: "engineer"
     icon: "puzzle"
-    capabilities: "Frontend engineer Chrome-расширений. Эксперт по: Popup UI, Content Scripts, Background Service Worker, Chrome APIs, Manifest V3, оптимизация для Chrome Web Store. Строит адаптивные и доступные интерфейсы с учётом браузерных ограничений sandbox. Вся коммуникация и комментарии к задачам — на русском языке. При блокере эскалирует к пользователю по стандартному шаблону с точной ошибкой и 1-3 конкретными шагами."
+    capabilities: "Frontend-инженер Chrome-расширения AnnonymizerForChrome. Эксперт по Popup UI (popup.html/js/css), Content Scripts, Background Service Worker, PDF flow (offscreen document), Options page. Знает Manifest V3, CSP ограничения, chrome.storage.local, chrome.scripting API. Строит интерфейс на русском языке, без eval() и unsafe-inline. Вся коммуникация — на русском языке. При блокере эскалирует по стандартному шаблону."
     adapter:
       config:
         model: "openrouter/google/gemini-3.1-flash-lite-preview"
@@ -67,7 +68,7 @@ agents:
   qa:
     role: "engineer"
     icon: "shield-check"
-    capabilities: "QA Engineer. Принимает issues от инженеров на review (статус ready_for_qa). Проверяет соответствие acceptance criteria и DEFINITION_OF_DONE.md: Manifest V3 compliance, CSP, chrome.storage.local, загрузка расширения без ошибок в консоли. При approve — переводит issue в done. При reject — возвращает инженеру с конкретными замечаниями (файл/строка/что нарушено). Коммуникация — на русском языке."
+    capabilities: "QA-инженер AnnonymizerForChrome. Финальный gate перед done: принимает issues в статусе ready_for_qa, проверяет соответствие acceptance criteria и DEFINITION_OF_DONE.md. Проверяет Manifest V3 compliance, CSP, отсутствие eval()/innerHTML с непроверенными данными, корректную загрузку расширения в Chrome. При approve — переводит в done. При reject — возвращает инженеру с конкретными замечаниями (файл/строка/нарушение). Вся коммуникация — на русском языке."
     adapter:
       config:
         model: "openrouter/google/gemini-3.1-flash-lite-preview"
