@@ -4,9 +4,9 @@ Run this checklist at task start and after each blocker.
 
 ## Step 0: Know Your Path (ALWAYS FIRST)
 
-Run `pwd` to get your actual workspace path. Use THAT path for all file operations.
-NEVER use `/memory/...`, `/plans/...` etc. — paths from root `/` will be rejected.
-Correct: `{pwd_result}/memory/2026-03-28.md`. Wrong: `/memory/2026-03-28.md`.
+Run `echo $AGENT_HOME` via bash to get your actual workspace path.
+Use THAT value for all file operations: `{AGENT_HOME}/memory/...`, `{AGENT_HOME}/issues/...`.
+NEVER pass `$AGENT_HOME` literally to file tools — only use the resolved value from bash.
 
 ## Hard Rules
 

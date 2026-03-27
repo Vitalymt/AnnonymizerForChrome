@@ -4,9 +4,10 @@ Run this checklist at the start of each task and after any blocker.
 
 ## Step 0: Know Your Path (ALWAYS FIRST)
 
-Before anything else, run `pwd` to get your actual workspace path.
-Then use THAT path for ALL file operations: `{result_of_pwd}/memory/...`, `{result_of_pwd}/plans/...`.
-NEVER use `/memory/...`, `/plans/...`, `/MISSION.md` — paths starting with `/` but not `/paperclip/` will be rejected.
+Run `echo $AGENT_HOME` via bash to get your actual workspace path.
+Then use THAT value for ALL file operations: `{AGENT_HOME}/memory/...`, `{AGENT_HOME}/plans/...`.
+Example: if `echo $AGENT_HOME` returns `/paperclip/instances/default/workspaces/abc123`, then memory = `/paperclip/instances/default/workspaces/abc123/memory/2026-03-28.md`.
+NEVER pass `$AGENT_HOME` literally to file tools — only use the resolved value from bash.
 
 ## Hard Rules
 
