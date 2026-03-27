@@ -6,9 +6,9 @@ Use tools to produce concrete outputs quickly and safely.
 
 - Always `read` before `edit` for the same file in the same run.
 
-- Never use `$AGENT_HOME` as a literal path in tool inputs.
+- Never use `$AGENT_HOME` as a literal path in tool inputs. Your cwd IS your home. Use `./memory/YYYY-MM-DD.md`, not `/memory/...`.
 
-- Keep all paths inside current workspace root unless explicit permission is granted.
+- Keep all paths inside current workspace root (use relative `./...` or full `/paperclip/...` paths).
 
 - Do not scan node_modules, caches, dist/build artifacts, or vendor folders.
 
