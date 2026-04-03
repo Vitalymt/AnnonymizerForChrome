@@ -7,8 +7,12 @@ const genMapName = async () => {
 const $ = id => document.getElementById(id);
 function setStatus(msg, isError = false) {
   const s = $('status');
+  clearTimeout(s._timer);
   s.textContent = msg || '';
   s.classList.toggle('error', isError);
+  if (msg && !isError) {
+    s._timer = setTimeout(() => { s.textContent = ''; }, 5000);
+  }
 }
 
 function updateCustomNamesCount() {
@@ -69,7 +73,7 @@ const TYPE_LABELS = {
   PASSPORT_SERIES: 'Серия паспорта', PASSPORT_NUMBER: 'Номер паспорта',
   BIRTHDATE: 'Дата рождения', INITIALS: 'Инициалы',
   CONTRACT_NUMBER: 'Номер договора', POLICY_NUMBER: 'Полис',
-  CAR_NUMBER: 'Номер авто', ОКТМО: 'ОКТМО',
+  CAR_NUMBER: 'Номер авто', OKTMO: 'ОКТМО',
   ЗАКАЗЧИК: 'Заказчик', ИСПОЛНИТЕЛЬ: 'Исполнитель', CUSTOM: 'Своё'
 };
 
@@ -128,6 +132,7 @@ function getCustomNames() {
 }
 
 $('anonBtn').addEventListener('click', async () => {
+  $('anonBtn').disabled = true;
   try {
     const name = ($('mapName').value || await genMapName()).trim();
     if (!name) {
@@ -158,10 +163,13 @@ $('anonBtn').addEventListener('click', async () => {
     }
   } catch (e) {
     setStatus('Ошибка: ' + e.message, true);
+  } finally {
+    $('anonBtn').disabled = false;
   }
 });
 
 $('deanonBtn').addEventListener('click', async () => {
+  $('deanonBtn').disabled = true;
   try {
     const name = $('mapSelect').value;
     if (!name) {
@@ -182,6 +190,8 @@ $('deanonBtn').addEventListener('click', async () => {
     }
   } catch (e) {
     setStatus('Ошибка: ' + e.message, true);
+  } finally {
+    $('deanonBtn').disabled = false;
   }
 });
 
