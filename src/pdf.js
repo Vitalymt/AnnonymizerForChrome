@@ -1,5 +1,5 @@
 (function () {
-  const PAGE_SEP = '\x00PAGE\x00';
+  const PAGE_SEP = '\n\n\u2500\u2500\u2500 \u0421\u0442\u0440\u0430\u043d\u0438\u0446\u0430 {n} \u2500\u2500\u2500\n\n';
   const $ = id => document.getElementById(id);
 
   function setStatus(msg, isError) {
@@ -12,14 +12,14 @@
       const s = document.createElement('script');
       s.src = src;
       s.onload = () => resolve();
-      s.onerror = () => reject(new Error('Не удалось загрузить: ' + src));
+      s.onerror = () => reject(new Error('\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c: ' + src));
       document.head.appendChild(s);
     });
   }
 
   (async function init() {
     if (typeof chrome === 'undefined' || !chrome.runtime || !chrome.runtime.getURL) {
-      setStatus('Страница PDF работает только в расширении Chrome.', true);
+      setStatus('\u0421\u0442\u0440\u0430\u043d\u0438\u0446\u0430 PDF \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442 \u0442\u043e\u043b\u044c\u043a\u043e \u0432 \u0440\u0430\u0441\u0448\u0438\u0440\u0435\u043d\u0438\u0438 Chrome.', true);
       return;
     }
     const base = chrome.runtime.getURL('lib/');
@@ -28,131 +28,43 @@
       if (typeof pdfjsLib !== 'undefined') {
         pdfjsLib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.js';
       }
-      await loadScript(base + 'pdf-lib.min.js');
-      try { await loadScript(base + 'fontkit.umd.min.js'); } catch (_) { /* fontkit опционален */ }
     } catch (e) {
-      setStatus('Добавьте библиотеки в папку lib/: pdf.min.js, pdf.worker.min.js, pdf-lib.min.js. См. lib/README.txt', true);
+      setStatus('\u0414\u043e\u0431\u0430\u0432\u044c\u0442\u0435 \u0432 \u043f\u0430\u043f\u043a\u0443 lib/: pdf.min.js, pdf.worker.min.js. \u0421\u043c. lib/README.txt', true);
       return;
     }
-    if (typeof pdfjsLib === 'undefined' || typeof PDFLib === 'undefined') {
-      setStatus('Библиотеки PDF не загружены. Проверьте папку lib/.', true);
+    if (typeof pdfjsLib === 'undefined') {
+      setStatus('\u0411\u0438\u0431\u043b\u0438\u043e\u0442\u0435\u043a\u0430 pdf.js \u043d\u0435 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043d\u0430. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u043f\u0430\u043f\u043a\u0443 lib/.', true);
       return;
     }
-
-    let lastAnonymizedPdfBytes = null;
-    let lastMapName = null;
 
     function setLoading(show) {
       const el = document.getElementById('loadingOverlay');
       if (el) el.classList.toggle('active', !!show);
     }
 
-    async function extractTextAndSizes(arrayBuffer) {
+    async function extractText(arrayBuffer) {
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      const numPages = pdf.numPages;
       const pages = [];
-      for (let i = 1; i <= numPages; i++) {
+      for (let i = 1; i <= pdf.numPages; i++) {
+        setStatus('\u0418\u0437\u0432\u043b\u0435\u0447\u0435\u043d\u0438\u0435 \u0442\u0435\u043a\u0441\u0442\u0430: \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0430 ' + i + ' \u0438\u0437 ' + pdf.numPages + '\u2026');
         const page = await pdf.getPage(i);
-        const viewport = page.getViewport({ scale: 1 });
-        const textContent = await page.getTextContent();
-        const text = textContent.items.map(it => it.str).join(' ');
-        pages.push({ width: viewport.width, height: viewport.height, text });
+        const tc = await page.getTextContent();
+        // Restore paragraph structure using Y-coordinate changes
+        let text = '';
+        let prevY = null;
+        for (const item of tc.items) {
+          const y = item.transform ? item.transform[5] : null;
+          if (prevY !== null && y !== null) {
+            const delta = Math.abs(y - prevY);
+            if (delta > 10) text += '\n\n';
+            else if (delta > 2) text += '\n';
+          }
+          text += item.str;
+          if (y !== null) prevY = y;
+        }
+        pages.push(text.trim());
       }
       return pages;
-    }
-
-    // Транслитерация кириллицы (используется только при отсутствии TTF-шрифта)
-    const cyr2lat = (s) => {
-      const map = {
-        'А': 'A', 'Б': 'B', 'В': 'V', 'Г': 'G', 'Д': 'D', 'Е': 'E', 'Ё': 'Yo', 'Ж': 'Zh', 'З': 'Z',
-        'И': 'I', 'Й': 'J', 'К': 'K', 'Л': 'L', 'М': 'M', 'Н': 'N', 'О': 'O', 'П': 'P', 'Р': 'R',
-        'С': 'S', 'Т': 'T', 'У': 'U', 'Ф': 'F', 'Х': 'H', 'Ц': 'C', 'Ч': 'Ch', 'Ш': 'Sh', 'Щ': 'Shh',
-        'Ъ': '"', 'Ы': 'Y', 'Ь': "'", 'Э': 'E', 'Ю': 'Yu', 'Я': 'Ya',
-        'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'е': 'e', 'ё': 'yo', 'ж': 'zh', 'з': 'z',
-        'и': 'i', 'й': 'j', 'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r',
-        'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'h', 'ц': 'c', 'ч': 'ch', 'ш': 'sh', 'щ': 'shh',
-        'ъ': '"', 'ы': 'y', 'ь': "'", 'э': 'e', 'ю': 'yu', 'я': 'ya'
-      };
-      return String(s).replace(/[А-ЯЁа-яё]/g, (ch) => map[ch] || ch);
-    };
-
-    // Замена символов, не входящих в WinAnsi (дефисы, кавычки и т.д.)
-    const toWinAnsiSafe = (s) => {
-      return String(s)
-        .replace(/\u2011/g, '-')   // non-breaking hyphen
-        .replace(/\u2010/g, '-')   // hyphen
-        .replace(/\u2012/g, '-')   // figure dash
-        .replace(/\u2013/g, '-')   // en dash
-        .replace(/\u2014/g, '-')   // em dash
-        .replace(/\u2018|\u2019/g, "'")  // curly single quotes
-        .replace(/\u201C|\u201D/g, '"')  // curly double quotes
-        .replace(/\u00A0/g, ' ');  // non-breaking space
-    };
-
-    function getFontkit() {
-      if (typeof window === 'undefined') return null;
-      const f = window.fontkit;
-      return f ? (f.default || f) : null;
-    }
-
-    async function loadCyrillicFont(doc) {
-      const fontkit = getFontkit();
-      if (!fontkit) return null;
-      const paths = ['fonts/DejaVuSans.ttf', 'src/fonts/DejaVuSans.ttf'];
-      for (const p of paths) {
-        try {
-          const url = chrome.runtime.getURL(p);
-          const res = await fetch(url);
-          if (res.ok) {
-            const fontBytes = new Uint8Array(await res.arrayBuffer());
-            doc.registerFontkit(fontkit);
-            return await doc.embedFont(fontBytes);
-          }
-        } catch (_) { /* пробуем следующий путь */ }
-      }
-      return null;
-    }
-
-    function buildNewPdf(pages, anonymizedTexts) {
-      const { PDFDocument, StandardFonts, rgb } = PDFLib;
-
-      return (async () => {
-        const doc = await PDFDocument.create();
-        let font = await loadCyrillicFont(doc);
-        const useCyrillic = !!font;
-
-        if (!font) {
-          font = await doc.embedFont(StandardFonts.Helvetica);
-        }
-
-        const fontSize = 11;
-        const lineHeight = fontSize * 1.3;
-        const margin = 50;
-
-        for (let i = 0; i < pages.length; i++) {
-          const page = doc.addPage([pages[i].width, pages[i].height]);
-          const text = anonymizedTexts[i] || '';
-          const lines = [];
-          let remaining = text;
-          while (remaining.length > 0) {
-            const chunk = remaining.slice(0, 80);
-            const br = chunk.indexOf('\n');
-            const use = br >= 0 ? remaining.slice(0, br + 1) : chunk;
-            lines.push(br >= 0 ? use.replace(/\n$/, '') : use);
-            remaining = remaining.slice(use.length);
-          }
-          if (lines.length === 0) lines.push('');
-          let y = pages[i].height - margin;
-          for (const line of lines) {
-            if (y < margin) break;
-            const lineSafe = useCyrillic ? toWinAnsiSafe(line) : toWinAnsiSafe(cyr2lat(line));
-            page.drawText(lineSafe, { x: margin, y, size: fontSize, font, color: rgb(0.1, 0.1, 0.1) });
-            y -= lineHeight;
-          }
-        }
-        const bytes = await doc.save();
-        return { bytes, useCyrillic };
-      })();
     }
 
     async function processPdf(file) {
@@ -160,10 +72,10 @@
       setLoading(true);
       try {
         const arrayBuffer = await file.arrayBuffer();
-        const pages = await extractTextAndSizes(arrayBuffer);
-        const fullText = pages.map(p => p.text).join(PAGE_SEP);
+        const pages = await extractText(arrayBuffer);
+        const fullText = pages.map((p, i) => (i === 0 ? p : PAGE_SEP.replace('{n}', i + 1) + p)).join('');
         if (!fullText.trim()) {
-          setStatus('В PDF не найден текст. Поддерживаются только PDF с текстовым слоем.', true);
+          setStatus('\u0412 PDF \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d \u0442\u0435\u043a\u0441\u0442. \u041f\u043e\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u044e\u0442\u0441\u044f \u0442\u043e\u043b\u044c\u043a\u043e PDF \u0441 \u0442\u0435\u043a\u0441\u0442\u043e\u0432\u044b\u043c \u0441\u043b\u043e\u0435\u043c.', true);
           setLoading(false);
           return;
         }
@@ -174,82 +86,72 @@
           text: fullText,
           customNames: []
         });
-        if (!res.ok) {
-          setStatus('Ошибка анонимизации: ' + (res.error || ''), true);
+        if (!res || !res.ok) {
+          setStatus('\u041e\u0448\u0438\u0431\u043a\u0430 \u0430\u043d\u043e\u043d\u0438\u043c\u0438\u0437\u0430\u0446\u0438\u0438: ' + ((res && res.error) || ''), true);
           setLoading(false);
           return;
         }
-        lastMapName = res.mapName || mapName;
-        const anonymizedTexts = res.result.split(PAGE_SEP);
-        const { bytes: pdfBytes, useCyrillic } = await buildNewPdf(pages, anonymizedTexts);
-        lastAnonymizedPdfBytes = pdfBytes;
-        const btn = document.getElementById('downloadBtn');
-        if (btn) btn.disabled = false;
-        let msg = 'Готово. Заменено фрагментов: ' + (res.replaced || 0) + '. Нажмите «Скачать».';
-        if (!useCyrillic) {
-          msg += ' Текст в PDF транслитерирован. Для русского текста добавьте в lib/ файл fontkit.umd.min.js и в fonts/ — DejaVuSans.ttf (см. README в этих папках).';
-          setStatus(msg, true);
-        } else {
-          setStatus(msg);
-        }
+        const ta = $('resultText');
+        if (ta) ta.value = res.result;
+        const rc = $('resultCard');
+        if (rc) rc.style.display = 'block';
+        try { await navigator.clipboard.writeText(res.result); } catch (_) {}
+        setStatus('\u0413\u043e\u0442\u043e\u0432\u043e. \u0417\u0430\u043c\u0435\u043d\u0435\u043d\u043e \u0444\u0440\u0430\u0433\u043c\u0435\u043d\u0442\u043e\u0432: ' + (res.replaced || 0) + '. \u0422\u0435\u043a\u0441\u0442 \u0441\u043a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u043d \u0432 \u0431\u0443\u0444\u0435\u0440.');
       } catch (e) {
         console.error(e);
-        setStatus('Ошибка: ' + (e.message || String(e)), true);
+        setStatus('\u041e\u0448\u0438\u0431\u043a\u0430: ' + (e.message || String(e)), true);
       } finally {
         setLoading(false);
       }
     }
 
-    const dropZone = document.getElementById('dropZone');
-    const fileInput = document.getElementById('fileInput');
+    // Drop zone / file input
+    const dropZone = $('dropZone');
+    const fileInput = $('fileInput');
     if (dropZone) dropZone.addEventListener('click', () => fileInput && fileInput.click());
     if (fileInput) fileInput.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
       if (file && file.type === 'application/pdf') processPdf(file);
       e.target.value = '';
     });
-
     if (dropZone) {
       dropZone.addEventListener('dragover', (e) => { e.preventDefault(); e.stopPropagation(); dropZone.classList.add('dragover'); });
       dropZone.addEventListener('dragleave', (e) => { e.preventDefault(); e.stopPropagation(); dropZone.classList.remove('dragover'); });
       dropZone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
+        e.preventDefault(); e.stopPropagation();
         dropZone.classList.remove('dragover');
         const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
         if (file && file.type === 'application/pdf') processPdf(file);
       });
     }
 
-    const downloadBtn = document.getElementById('downloadBtn');
-    if (downloadBtn) downloadBtn.addEventListener('click', () => {
-      if (!lastAnonymizedPdfBytes) return;
-      const blob = new Blob([lastAnonymizedPdfBytes], { type: 'application/pdf' });
+    // Copy button
+    const copyBtn = $('copyBtn');
+    if (copyBtn) copyBtn.addEventListener('click', async () => {
+      const ta = $('resultText');
+      if (!ta || !ta.value) return;
+      try {
+        await navigator.clipboard.writeText(ta.value);
+        const orig = copyBtn.textContent;
+        copyBtn.textContent = '\u0421\u043a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u043e!';
+        setTimeout(() => { copyBtn.textContent = orig; }, 1500);
+      } catch (_) {
+        ta.select();
+        document.execCommand('copy');
+      }
+    });
+
+    // Download .txt button
+    const downloadTxtBtn = $('downloadTxtBtn');
+    if (downloadTxtBtn) downloadTxtBtn.addEventListener('click', () => {
+      const ta = $('resultText');
+      if (!ta || !ta.value) return;
+      const blob = new Blob([ta.value], { type: 'text/plain;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'anonymized.pdf';
+      a.download = 'anonymized.txt';
       a.click();
       URL.revokeObjectURL(a.href);
     });
-
-    (async function showFontHint() {
-      const hintEl = document.getElementById('fontHint');
-      if (!hintEl) return;
-      const fk = getFontkit();
-      if (!fk) {
-        hintEl.textContent = 'Для отображения русского текста в PDF добавьте в lib/ файл fontkit.umd.min.js и в fonts/ — DejaVuSans.ttf (см. README в этих папках).';
-        hintEl.style.color = 'var(--gray-700)';
-        return;
-      }
-      const paths = ['fonts/DejaVuSans.ttf', 'src/fonts/DejaVuSans.ttf'];
-      for (const p of paths) {
-        try {
-          const res = await fetch(chrome.runtime.getURL(p));
-          if (res.ok) { hintEl.textContent = 'Шрифт для русского текста в PDF: подключён.'; return; }
-        } catch (_) {}
-      }
-      hintEl.textContent = 'Для русского текста добавьте в папку fonts/ файл DejaVuSans.ttf (см. fonts/README.txt).';
-      hintEl.style.color = 'var(--gray-700)';
-    })();
   })();
 })();

@@ -64,9 +64,40 @@
       transform: translateY(-1px);
       box-shadow: 0 4px 12px rgba(208, 14, 70, 0.3);
     }
-    .btn-primary:disabled { background: var(--gray-300); cursor: not-allowed; transform: none; }
+    .btn-secondary {
+      background: var(--white);
+      color: var(--primary-accent);
+      border: 1.5px solid var(--primary-accent);
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 12px;
+      margin-left: 8px;
+      transition: all 0.2s ease;
+    }
+    .btn-secondary:hover {
+      background: var(--primary-accent-light);
+      transform: translateY(-1px);
+    }
     #status { margin-top: 12px; font-size: 14px; color: var(--gray-700); }
     #status.error { color: #721c24; }
+    #resultCard { display: none; }
+    #resultText {
+      width: 100%;
+      min-height: 240px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      border: 1px solid var(--gray-300);
+      border-radius: 8px;
+      padding: 12px;
+      resize: vertical;
+      color: var(--gray-900);
+      background: var(--gray-100);
+    }
+    .result-label { font-size: 13px; font-weight: 500; color: var(--gray-700); margin-bottom: 8px; }
     .loading-overlay {
       display: none;
       position: fixed;
@@ -85,16 +116,22 @@
 <body>
   <div class="page-header">
     <h1 class="page-title">Анонимизация PDF</h1>
-    <p class="hint">Загрузите PDF с текстовым слоем. Будет создан новый PDF с заменённым текстом (маркеры вместо PII).</p>
+    <p class="hint">Загрузите PDF с текстовым слоем — получите анонимизированный текст для отправки в LLM. Словарь замен сохраняется автоматически для последующего восстановления.</p>
   </div>
   <div class="card">
     <div class="drop-zone" id="dropZone">
       <input type="file" id="fileInput" accept=".pdf,application/pdf">
       <p>Перетащите PDF сюда или нажмите для выбора</p>
     </div>
-    <button class="btn-primary" id="downloadBtn" disabled>Скачать анонимизированный PDF</button>
     <div id="status"></div>
-    <p id="fontHint" class="hint" style="margin-top:12px;font-size:13px;color:var(--gray-500);"></p>
+  </div>
+  <div class="card" id="resultCard">
+    <p class="result-label">Анонимизированный текст:</p>
+    <textarea id="resultText" readonly></textarea>
+    <div>
+      <button class="btn-primary" id="copyBtn">Копировать текст</button>
+      <button class="btn-secondary" id="downloadTxtBtn">Скачать .txt</button>
+    </div>
   </div>
   <div class="loading-overlay" id="loadingOverlay">
     <div class="loading-text">Обработка PDF…</div>
