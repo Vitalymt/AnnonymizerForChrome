@@ -194,6 +194,26 @@ test('Два custom names',
   ['Алексей Петров', 'Марина Сидорова']
 );
 
+// ===== URL =====
+console.log('\n=== URL ===');
+test('URL https', 'Подробнее: https://example.com/path?q=1', { hasType: ['URL'] });
+test('URL http', 'Сайт: http://internal.corp/api/v1', { hasType: ['URL'] });
+test('URL www без протокола', 'Сайт www.example.com доступен.', { hasType: ['URL'] });
+test('URL не перебивает email', 'Пишите user@example.com', { hasType: ['EMAIL'], notContains: ['[PII_URL'] });
+test('URL roundtrip', 'Документ: https://docs.example.com/report.pdf — актуален.', { roundtrip: true, hasType: ['URL'] });
+
+// ===== АНГЛИЙСКИЕ ИМЕНА =====
+console.log('\n=== АНГЛИЙСКИЕ ИМЕНА ===');
+test('EN Имя+Фамилия (Andrei Petrov)', 'Contact: Andrei Petrov.', { hasType: ['FIO'] });
+test('EN Имя+Фамилия (Maria Ivanova)', 'Maria Ivanova confirmed the order.', { hasType: ['FIO'] });
+test('EN Имя+Фамилия (Vladimir Putin)', 'Signed by Vladimir Putin.', { hasType: ['FIO'] });
+test('EN два имени через and', 'Prepared by Vladimir and Maksim.', { hasType: ['FIO'] });
+test('EN обращение Dear', 'Dear Andrei, please confirm.', { hasType: ['FIO'] });
+test('EN обращение Hi', 'Hi Natalia, the report is ready.', { hasType: ['FIO'] });
+test('EN имя в начале + запятая', 'Ivan, please review the document.', { hasType: ['FIO'] });
+test('EN имя перед скобкой', 'Vladimir (new employee) joined.', { hasType: ['FIO'] });
+test('EN слово не из словаря — не ловится', 'John (manager) approved.', { notContains: ['[PII_FIO_'] });
+
 // ===== ОДИНОЧНЫЕ ИМЕНА (словарный поиск в контексте) =====
 console.log('\n=== ОДИНОЧНЫЕ ИМЕНА ===');
 test('Имя после обращения уважаемый', 'Уважаемый Максим, спасибо за работу!', { hasType: ['FIO'] });

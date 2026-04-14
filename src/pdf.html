@@ -84,9 +84,10 @@
     #status { margin-top: 12px; font-size: 14px; color: var(--gray-700); }
     #status.error { color: #721c24; }
     #resultCard { display: none; }
-    #resultText {
+    #deanoCard { display: none; }
+    .mono-area {
       width: 100%;
-      min-height: 240px;
+      min-height: 160px;
       font-family: 'Courier New', Courier, monospace;
       font-size: 13px;
       line-height: 1.5;
@@ -97,7 +98,18 @@
       color: var(--gray-900);
       background: var(--gray-100);
     }
+    #resultText { min-height: 240px; }
     .result-label { font-size: 13px; font-weight: 500; color: var(--gray-700); margin-bottom: 8px; }
+    .map-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-family: 'Courier New', Courier, monospace;
+      background: var(--gray-200);
+      color: var(--gray-700);
+      border-radius: 4px;
+      padding: 2px 8px;
+      margin-left: 8px;
+    }
     .loading-overlay {
       display: none;
       position: fixed;
@@ -126,11 +138,26 @@
     <div id="status"></div>
   </div>
   <div class="card" id="resultCard">
-    <p class="result-label">Анонимизированный текст:</p>
-    <textarea id="resultText" readonly></textarea>
+    <p class="result-label">Анонимизированный текст:<span class="map-badge" id="mapBadge"></span></p>
+    <textarea id="resultText" class="mono-area" readonly></textarea>
     <div>
       <button class="btn-primary" id="copyBtn">Копировать текст</button>
       <button class="btn-secondary" id="downloadTxtBtn">Скачать .txt</button>
+    </div>
+  </div>
+  <div class="card" id="deanoCard">
+    <p class="result-label">Восстановление — вставьте ответ LLM с маркерами <code style="font-size:12px;background:var(--gray-200);padding:1px 5px;border-radius:3px">[PII_*]</code></p>
+    <p class="hint" style="margin-bottom:10px">Словарь <span class="map-badge" id="deanoMapBadge"></span> будет использован автоматически.</p>
+    <textarea id="deanoInput" class="mono-area" placeholder="Вставьте текст ответа LLM с маркерами…"></textarea>
+    <div>
+      <button class="btn-primary" id="deanoBtn">Восстановить имена</button>
+    </div>
+    <div id="deanoResultBlock" style="display:none;margin-top:16px">
+      <p class="result-label">Восстановленный текст:</p>
+      <textarea id="deanoResult" class="mono-area" readonly></textarea>
+      <div>
+        <button class="btn-primary" id="deanoCopyBtn">Копировать</button>
+      </div>
     </div>
   </div>
   <div class="loading-overlay" id="loadingOverlay">

@@ -37,6 +37,8 @@
       return;
     }
 
+    let lastMapName = null;
+
     function setLoading(show) {
       const el = document.getElementById('loadingOverlay');
       if (el) el.classList.toggle('active', !!show);
@@ -91,10 +93,17 @@
           setLoading(false);
           return;
         }
+        lastMapName = res.mapName || mapName;
         const ta = $('resultText');
         if (ta) ta.value = res.result;
         const rc = $('resultCard');
         if (rc) rc.style.display = 'block';
+        const mb = $('mapBadge');
+        if (mb) mb.textContent = lastMapName;
+        const dmb = $('deanoMapBadge');
+        if (dmb) dmb.textContent = lastMapName;
+        const dc = $('deanoCard');
+        if (dc) dc.style.display = 'block';
         try { await navigator.clipboard.writeText(res.result); } catch (_) {}
         setStatus('Готово. Заменено фрагментов: ' + (res.replaced || 0) + '. Текст скопирован в буфер.');
       } catch (e) {
@@ -139,6 +148,47 @@
         ta.select();
         document.execCommand('copy');
       }
+    });
+
+    // Deanonymize button
+    const deanoBtn = $('deanoBtn');
+    if (deanoBtn) deanoBtn.addEventListener('click', async () => {
+      const input = $('deanoInput');
+      if (!input || !input.value.trim() || !lastMapName) return;
+      deanoBtn.disabled = true;
+      try {
+        const res = await chrome.runtime.sendMessage({
+          command: 'deanonymize',
+          mapName: lastMapName,
+          text: input.value
+        });
+        if (!res || !res.ok) {
+          setStatus('Ошибка восстановления: ' + ((res && res.error) || ''), true);
+          return;
+        }
+        const out = $('deanoResult');
+        if (out) out.value = res.result;
+        const rb = $('deanoResultBlock');
+        if (rb) rb.style.display = 'block';
+        try { await navigator.clipboard.writeText(res.result); } catch (_) {}
+      } catch (e) {
+        setStatus('Ошибка восстановления: ' + (e.message || String(e)), true);
+      } finally {
+        deanoBtn.disabled = false;
+      }
+    });
+
+    // Deanonymize copy button
+    const deanoCopyBtn = $('deanoCopyBtn');
+    if (deanoCopyBtn) deanoCopyBtn.addEventListener('click', async () => {
+      const out = $('deanoResult');
+      if (!out || !out.value) return;
+      try {
+        await navigator.clipboard.writeText(out.value);
+        const orig = deanoCopyBtn.textContent;
+        deanoCopyBtn.textContent = 'Скопировано!';
+        setTimeout(() => { deanoCopyBtn.textContent = orig; }, 1500);
+      } catch (_) { out.select(); document.execCommand('copy'); }
     });
 
     // Download .txt button

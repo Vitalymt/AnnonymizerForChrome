@@ -29,6 +29,39 @@ const _FIRST_NAMES = [
 ];
 const _NAME_ALT = _FIRST_NAMES.join('|');
 
+// Словарь английских транслитераций русских имён
+const _FIRST_NAMES_EN = [
+  // Мужские
+  'Alexander','Aleksandr','Aleksei','Aleksey','Alexei','Alexey',
+  'Anatoly','Anatoliy','Andrei','Andrey','Anton',
+  'Artem','Artyom','Boris','Vadim',
+  'Valentin','Valery','Valeriy','Vasily','Vasiliy',
+  'Viktor','Victor','Vitaly','Vitaliy','Vladimir','Vladislav','Vyacheslav',
+  'Gennady','Gennadiy','Georgy','Georgiy','Grigory','Grigoriy',
+  'Daniil','Denis','Dmitry','Dmitriy','Dmitri',
+  'Evgeny','Evgeniy','Ivan','Igor','Ilya',
+  'Kirill','Konstantin','Lev','Leonid',
+  'Maksim','Maxim','Mikhail','Nikita','Nikolay','Nikolai',
+  'Oleg','Pavel','Petr','Pyotr','Roman','Ruslan',
+  'Sergey','Sergei','Stepan','Timur',
+  'Fyodor','Fedor','Filipp','Philip','Filip',
+  'Eduard','Yury','Yuriy','Yuri','Yakov','Yaroslav',
+  // Женские
+  'Alexandra','Alina','Alisa','Alla','Anastasia',
+  'Anna','Valentina','Valeria','Vera','Victoria',
+  'Galina','Darya','Daria','Diana',
+  'Ekaterina','Katerina','Elena','Elizaveta',
+  'Zhanna','Zinaida','Irina','Karina',
+  'Kristina','Ksenia','Larisa','Lyudmila','Ludmila',
+  'Margarita','Marina','Maria','Mariya',
+  'Nadezhda','Natalya','Natalia','Nina','Oksana','Olga',
+  'Polina','Svetlana','Sofia','Sophia',
+  'Tamara','Tatyana','Tatiana','Yulia','Julia','Yana',
+];
+const _NAME_ALT_EN = _FIRST_NAMES_EN.join('|');
+// Типичные окончания русских фамилий в латинской транслитерации
+const _SURN_EN = 'ov|ev|in|yn|sky|skiy|ski|skaya|ova|eva|ina|nko|enko|dze|shvili|vich|ovich|evich';
+
 export const PATTERNS = [
   // Адреса: улица/проспект/переулок/бульвар/набережная/шоссе/площадь + дом + квартира/офис
   { type: 'ADDRESS', regex: /(?:Россия|РФ)?[,.\s]*(?:[А-ЯЁ][а-яё]+(?:\s+область)?[,.\s]*)?г\.?\s*[А-ЯЁ][а-яё\-]+[,.\s]+(?:ул\.?|улица|пр\.?|просп\.?|пер\.?|б-р|бульвар|наб\.?|ш\.?|шоссе|пл\.?|площадь|переулок|проспект|набережная)\s+[А-ЯЁа-яё\s]+[,.\s]+д\.?\s*\d+[А-ЯЁа-яё]?[,.\s]+(?:кв\.?\s*\d+|офис\.?\s*\d+|каб\.?\s*\d+)/gu },
@@ -67,6 +100,17 @@ export const PATTERNS = [
   // Одиночное имя перед скобкой с описанием: "Владимир (новый сотрудник)", "Максим (куратор)"
   { type: 'FIO', regex: new RegExp(`(^|[\\s,;:])(${_NAME_ALT})(?=\\s*\\()`, 'g') },
 
+  // Английские транслитерации: Имя+Фамилия — "Andrei Petrov", "Maria Ivanova"
+  { type: 'FIO', regex: new RegExp(`(^|[\\s\\n\\r\\t.,;!?])(${_NAME_ALT_EN})\\s+[A-Z][a-z]+(?:${_SURN_EN})(?=[\\s\\n\\r\\t.,;!?\\-—(]|$)`, 'g') },
+  // Английские транслитерации: Имя and Имя — "Vladimir and Maksim"
+  { type: 'FIO', regex: new RegExp(`(^|[\\s,;:(])(${_NAME_ALT_EN})\\s+and\\s+(${_NAME_ALT_EN})(?=[\\s,!.;)]|$)`, 'g') },
+  // Английское обращение: "Dear Andrei", "Hi Natalia", "Hello Ivan"
+  { type: 'FIO', regex: new RegExp(`(?<=(?:dear|hi|hello|greetings)\\s+)(${_NAME_ALT_EN})(?=[\\s,!.;]|$)`, 'gi') },
+  // Английское имя в начале строки + запятая: "Andrei, please confirm"
+  { type: 'FIO', regex: new RegExp(`(^|[\\n\\r])(${_NAME_ALT_EN})(?=,)`, 'gm') },
+  // Английское имя перед скобкой с описанием: "Vladimir (new employee)"
+  { type: 'FIO', regex: new RegExp(`(^|[\\s,;:])(${_NAME_ALT_EN})(?=\\s*\\()`, 'g') },
+
   // Инициалы — идут после FIO, чтобы не конфликтовать с трёхсловными ФИО
   { type: 'INITIALS', regex: /[А-ЯЁ][а-яё]+\s+[А-ЯЁ]\.\s*[А-ЯЁ]\.(?=[\s,.;)])/g },
   { type: 'INITIALS', regex: /[А-ЯЁ]\.\s*[А-ЯЁ]\.\s+[А-ЯЁ][а-яё]{2,}(?=[\s\n\r\t.,;!?]|$)/g },
@@ -88,6 +132,10 @@ export const PATTERNS = [
   // Телефон: +7 или 8, с поддержкой скобок вокруг кода (8 (XXX) XXX-XX-XX)
   // (?<!\d) — не матчить внутри длинных чисел (КБК, ИНН и т.д.)
   { type: 'PHONE', regex: /(?<!\d)(?:\+7|8)[\s\-]?\(?\d{3}\)?[\s\-]?\d{3}[\s\-]?\d{2}[\s\-]?\d{2}/g },
+
+  // URL — до EMAIL, чтобы "user@host" внутри https:// не ловился как Email
+  { type: 'URL', regex: /https?:\/\/[a-zA-Z0-9\-._~:/?#@!$&'*+,;=%[\]]+/g },
+  { type: 'URL', regex: /\bwww\.[a-zA-Z0-9][a-zA-Z0-9\-.]*\.[a-zA-Z]{2,}(?:\/[a-zA-Z0-9\-._~:/?#@!$&'*+,;=%[\]]*)*/g },
 
   { type: 'EMAIL', regex: /\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/g },
   // PASSPORT_SERIES: \b не работает с кириллицей, используем группу захвата
